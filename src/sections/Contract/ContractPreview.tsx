@@ -60,6 +60,7 @@ function ContractPreview() {
     scope: '',
     startDate: '',
     vendor: '',
+    vendorId: '',
   });
   const documentRef = useRef<HTMLDivElement>(null);
   const [editMode, setEditMode] = useState(false);
@@ -75,15 +76,17 @@ function ContractPreview() {
       parsedData = JSON.parse(contract);
     }
 
-    setValues(parsedData);
+    if (parsedData) {
+      setValues({
+        ...parsedData,
+        vendorId: parsedData.vendorId || '',
+      });
+    }
   }, []);
 
   useEffect(() => {
-    const payload = {
-      templateCode: 'RFQ',
-    };
-
-    dispatch(fetchTemplateByCode(payload));
+    // Template fetch is optional for preview rendering; ignore missing RFQ template
+    dispatch(fetchTemplateByCode({ templateCode: 'CONTRACT' }));
   }, [dispatch]);
 
   const handleDownloadPdf = async () => {
@@ -130,6 +133,11 @@ function ContractPreview() {
 
   const handleCreateContract = async () => {
     try {
+      if (!values.vendorId) {
+        toast.error('Vendor ID is missing. Go back and reselect a vendor.');
+        return;
+      }
+
       const payload = {
         contractCode: generateRfqCode(values.startDate),
         title: values.contractTitle,
@@ -137,7 +145,7 @@ function ContractPreview() {
         startDate: values.startDate,
         endDate: values.endDate,
         value: Number(values.contractValue),
-        vendorId: values.vendor,
+        vendorId: values.vendorId,
         strHtmlContent: documentRef.current?.innerHTML || '',
       };
 
@@ -146,7 +154,9 @@ function ContractPreview() {
       toast.success('Contract created successfully');
     } catch (error) {
       console.error({ error });
-      toast.error('Contract is not created!');
+      toast.error(
+        typeof error === 'string' ? error : 'Contract is not created!'
+      );
     }
   };
 
@@ -325,7 +335,7 @@ function ContractPreview() {
             p: 2,
           }}
         >
-          {createContractErrorMessage}
+          Error generating Contract! {createContractErrorMessage}
         </Typography>
       )}
       <Box

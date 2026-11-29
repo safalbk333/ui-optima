@@ -26,7 +26,11 @@ import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
 import type { RootState } from 'src/store/store';
-import { fetchPurchaseRequests } from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deletePurchaseRequest,
+  fetchPurchaseRequests,
+} from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
 import { useRouter } from 'next/navigation';
 
 function CustomFooter() {
@@ -129,23 +133,43 @@ React.useEffect(() => {
       },
     },
     { field: 'createdDate', headerName: 'Created Date', flex: 1 },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 90,
+      sortable: false,
+      filterable: false,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params: GridRenderCellParams) => (
+        <TableDeleteAction
+          onDelete={() =>
+            dispatch(deletePurchaseRequest(String(params.row.id))).unwrap()
+          }
+        />
+      ),
+    },
   ];
 
 const rows =
-  data?.map((item: any) => ({
-    id: item.pk_chr_request_id,
-    prNumber: item.chr_request_number,
-    requestType: item.category?.chr_category_name || '-',
-    requester: item.requested_by?.chr_user_name || '-',
-    department: item.department?.chr_department_name || '-',
-    amount: `${item.chr_currency} ${Number(item.flt_estimated_value).toLocaleString()}`,
-    status: item.current_status?.chr_status_name || '-',
-    createdDate: new Date(item.tim_created).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }),
-  })) || [];
+  data
+    ?.filter((item: any) => item?.pk_chr_request_id)
+    .map((item: any) => ({
+      id: item.pk_chr_request_id,
+      prNumber: item.chr_request_number,
+      requestType: item.category?.chr_category_name || '-',
+      requester: item.requested_by?.chr_user_name || '-',
+      department: item.department?.chr_department_name || '-',
+      amount: `${item.chr_currency ?? ''} ${Number(item.flt_estimated_value ?? 0).toLocaleString()}`,
+      status: item.current_status?.chr_status_name || '-',
+      createdDate: item.tim_created
+        ? new Date(item.tim_created).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })
+        : '-',
+    })) || [];
   return (
     <Box>
       <Box mb={2}>

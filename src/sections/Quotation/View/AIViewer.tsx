@@ -18,6 +18,11 @@ import {
 } from "@mui/material";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { useEffect, useState } from "react";
+import { useAppDispatch, useAppSelector } from "src/store/hooks";
+import { updateQuotation } from "src/store/slices/Quotation/Quotation";
+import { fetchUsers } from "src/store/slices/User/UserSlice";
+import { useAuthContext } from "src/auth/hooks";
+import { useRouter } from "next/navigation";
 
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
@@ -248,6 +253,18 @@ function KVRow({ label, children, last }:any) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function QuotationViewer() {
   const [confidence, setConfidence] = useState(0);
+  const [updating, setUpdating] = useState(false);
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const { user } = useAuthContext();
+  const { selectedQuotation, loading } = useAppSelector(
+    (state) => state.quotations
+  );
+  const { data: users } = useAppSelector((state) => state.users);
+
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
 
   useEffect(() => {
     let v = 0;
@@ -258,6 +275,45 @@ export default function QuotationViewer() {
     }, 30);
     return () => clearInterval(interval);
   }, []);
+
+  const resolveUserId = () => {
+    const email = user?.email?.toLowerCase();
+    const matched =
+      (email &&
+        users?.find((u) => u.chr_user_email.toLowerCase() === email)) ||
+      users?.[0];
+    return matched?.pk_chr_user_id || '';
+  };
+
+  const handleStatusChange = async (status: 'APPROVED' | 'REJECTED') => {
+    if (!selectedQuotation?.pk_chr_quotation_id) return;
+
+    try {
+      setUpdating(true);
+      await dispatch(
+        updateQuotation({
+          id: selectedQuotation.pk_chr_quotation_id,
+          payload: {
+            strStatus: status,
+            strModifiedId: resolveUserId() || undefined,
+          },
+        })
+      ).unwrap();
+      router.push('/quotation');
+    } catch (error) {
+      console.error('Failed to update quotation status', error);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const currentStatus = selectedQuotation?.chr_status?.trim()?.toUpperCase();
+  const actionsDisabled =
+    updating ||
+    loading ||
+    !selectedQuotation ||
+    currentStatus === 'APPROVED' ||
+    currentStatus === 'REJECTED';
 
   return (
     <ThemeProvider theme={theme}>
@@ -465,20 +521,24 @@ export default function QuotationViewer() {
             {/* Footer actions */}
             <Box sx={{ px: 2, py: 2.1, borderTop: "0.5px solid", borderColor: "divider", display: "flex", gap: 1 }}>
               <Button
-                variant="outlined"
+                variant="contained"
                 size="small"
                 fullWidth
-                sx={{ borderColor: "divider", color: "text.primary", "&:hover": { bgcolor: "background.default" } }}
+                disableElevation
+                disabled={actionsDisabled}
+                onClick={() => handleStatusChange('APPROVED')}
+                sx={{ bgcolor: "success.main", "&:hover": { bgcolor: "#0B5C48" } }}
               >
                 Accept
               </Button>
 
               <Button
-                variant="contained"
+                variant="outlined"
                 size="small"
                 fullWidth
-                disableElevation
-                sx={{ bgcolor: "primary.main", "&:hover": { bgcolor: "#0C447C" } }}
+                color="error"
+                disabled={actionsDisabled}
+                onClick={() => handleStatusChange('REJECTED')}
               >
                 Reject
               </Button>

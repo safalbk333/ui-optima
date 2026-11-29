@@ -5,7 +5,7 @@ import {
   Button,
   Card,
 } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import LineItemsTable from './Forms/LineItems';
@@ -13,6 +13,9 @@ import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
 import PurchaseRequestForm from './Forms/BasicInformation';
 import StylishDocumentUpload from './Forms/Attachment';
 import { createPurchaseRequest } from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
+import { fetchRequestStatuses } from 'src/store/slices/RequestStatus/RequestStatusSlice';
+import { fetchUsers } from 'src/store/slices/User/UserSlice';
+import { useAuthContext } from 'src/auth/hooks';
 import { useRouter } from 'next/navigation';
 
 const steps = [
@@ -23,11 +26,20 @@ const steps = [
 
 export default function PRStepper() {
   const dispatch = useAppDispatch();
-    const prData = useAppSelector(
-  (state) => state.purchaseRequest
-);
+  const prData = useAppSelector((state) => state.purchaseRequest);
+  const { data: requestStatuses } = useAppSelector(
+    (state) => state.requestStatuses
+  );
+  const { data: users } = useAppSelector((state) => state.users);
+  const { user } = useAuthContext();
   const [activeStep, setActiveStep] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    dispatch(fetchRequestStatuses());
+    dispatch(fetchUsers());
+  }, [dispatch]);
 
   const handleNext = () => {
     if (activeStep < steps.length - 1) {
@@ -41,42 +53,67 @@ export default function PRStepper() {
     }
   };
 
-const handleSubmit = async () => {
-  try {
-    const payload = {
-      strRequestNumber: `PR-${Date.now()}`,
-      strTitle: prData.basicInfo.title,
-      strDescription: prData.basicInfo.description,
-      strCurrentStatusId: '760cb1f6-d738-405d-818a-975cdb870a22',
-      strPriorityId: prData.basicInfo.priorityId,
-      intEstimatedValue: Number(prData.basicInfo.estimatedValue),
-      strCurrency: prData.basicInfo.currency,
-      strRequestedById: '120ecf54-e333-475f-bd25-3bc1621b7bbd',
-      strDepartmentId: prData.basicInfo.departmentId,
-      strCategoryId: prData.basicInfo.strCategoryId,
+  const resolveUserId = () => {
+    const email = user?.email?.toLowerCase();
+    const matched =
+      (email &&
+        users?.find((u) => u.chr_user_email.toLowerCase() === email)) ||
+      users?.[0];
+    return matched?.pk_chr_user_id || '';
+  };
 
-      strCreatedId: '120ecf54-e333-475f-bd25-3bc1621b7bbd',
+  const handleSubmit = async () => {
+    try {
+      const pendingStatus = requestStatuses?.find(
+        (s) => s.chr_status_code === 'PENDING_APPROVAL'
+      );
+      const userId = resolveUserId();
 
-      arrItems: prData.lineItems.map((item) => ({
-        strItemId: item.itemId,
-        intQuantity: item.quantity,
-      })),
-    };
+      if (!pendingStatus) {
+        console.error('PENDING_APPROVAL status not found');
+        return;
+      }
+      if (!userId) {
+        console.error('No active user found');
+        return;
+      }
+      if (!prData.basicInfo.priorityId) {
+        console.error('Priority is required');
+        return;
+      }
 
-    console.log('FINAL PAYLOAD', payload);
+      const payload = {
+        strRequestNumber: `PR-${Date.now()}`,
+        strTitle: prData.basicInfo.title,
+        strDescription: prData.basicInfo.description,
+        strCurrentStatusId: pendingStatus.pk_chr_request_status_id,
+        strPriorityId: prData.basicInfo.priorityId,
+        intEstimatedValue: Number(prData.basicInfo.estimatedValue),
+        strCurrency: prData.basicInfo.currency,
+        strRequestedById: userId,
+        strDepartmentId: prData.basicInfo.departmentId,
+        strCategoryId: prData.basicInfo.strCategoryId,
+        strCreatedId: userId,
+        arrItems: prData.lineItems.map((item) => ({
+          strItemId: item.itemId,
+          intQuantity: item.quantity,
+        })),
+      };
 
-    const resultAction = await dispatch(createPurchaseRequest(payload));
+      setSubmitting(true);
+      const resultAction = await dispatch(createPurchaseRequest(payload));
 
-    if (createPurchaseRequest.fulfilled.match(resultAction)) {
-      router.push('/purchase-requests');
-    } else {
-      console.error('Failed:', resultAction.payload);
+      if (createPurchaseRequest.fulfilled.match(resultAction)) {
+        router.push('/purchase-requests');
+      } else {
+        console.error('Failed:', resultAction.payload);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setSubmitting(false);
     }
-
-  } catch (error) {
-    console.error(error);
-  }
-};
+  };
 
   const renderStepContent = () => {
     switch (activeStep) {
@@ -149,6 +186,7 @@ const handleSubmit = async () => {
         variant="contained"
         color="primary"
         onClick={handleSubmit}
+        disabled={submitting}
         sx={{
           textTransform: 'none',
           fontWeight: 600,
@@ -166,38 +204,10 @@ const handleSubmit = async () => {
         elevation={0}
         sx={{
           borderRadius: 2,
-        //   border: '1px solid',
-        //   borderColor: 'divider',
           overflow: 'hidden',
           boxShadow:0
         }}
       >
-
-        {/* Stepper */}
-        {/* <Box
-
-        >
-          <Stepper activeStep={activeStep}>
-            {steps.map((label) => (
-              <Step key={label}>
-                <StepLabel
-                  slotProps={{
-                    label: {
-                      sx: {
-                        fontSize: 13,
-                        fontWeight: 600,
-                      },
-                    },
-                  }}
-                >
-                  {label}
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-        </Box> */}
-
-        {/* Step Content */}
 <Box
   sx={{
     width: '100%',

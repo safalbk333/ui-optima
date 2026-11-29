@@ -1,22 +1,19 @@
 import type { AxiosInstance } from 'axios'
 import axios from 'axios'
 import { jwtDecode } from 'jwt-decode'
+import { CONFIG } from 'src/global-config'
 
-const mode = process.env.NEXT_PUBLIC_API_BASE_URL
-const isDev = mode === 'development'
-
-const USE_OLD_CODE = isDev // true = direct calls (dev), false = proxy (prod)
-
-console.log(
-    '🚀 AxiosLib Mode:',
-    USE_OLD_CODE ? 'OLD (Direct)' : 'NEW (Proxy)'
-)
+console.log('🚀 Contract Axios baseURL:', CONFIG.apiUrl)
 
 // Direct Axios instances (used in dev)
 const createDirectAxios = (baseURL: string): AxiosInstance => {
     const instance = axios.create({
         baseURL,
-        timeout: 30000
+        timeout: 30000,
+        headers: {
+            'Content-Type': 'application/json',
+            'ngrok-skip-browser-warning': true,
+        },
     })
 
     instance.interceptors.request.use(config => {
@@ -24,7 +21,6 @@ const createDirectAxios = (baseURL: string): AxiosInstance => {
 
         if (accessToken) {
             config.headers['Authorization'] = `Bearer ${accessToken}`
-            // config.headers['refreshtoken'] = refreshToken || ''
 
             try {
                 const decoded: any = jwtDecode(accessToken)
@@ -44,5 +40,5 @@ const createDirectAxios = (baseURL: string): AxiosInstance => {
 }
 
 export const contractAxiosLib = createDirectAxios(
-    process.env.NEXT_PUBLIC_API_URL as string
+    CONFIG.apiUrl || 'http://localhost:3000'
 )

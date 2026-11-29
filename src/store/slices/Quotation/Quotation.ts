@@ -126,6 +126,47 @@ export const fetchQuotationById = createAsyncThunk(
 );
 
 // ----------------------------------------------------------------------
+// UPDATE QUOTATION (accept / reject)
+// ----------------------------------------------------------------------
+
+export const updateQuotation = createAsyncThunk(
+  'quotations/update',
+  async (
+    {
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { strStatus: string; strModifiedId?: string };
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await axiosOptima.put(`/quotation/${id}`, payload);
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message || 'Failed to update quotation'
+      );
+    }
+  }
+);
+
+export const deleteQuotation = createAsyncThunk(
+  'quotations/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await axiosOptima.delete(`/quotation/${id}`);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.message || 'Failed to delete quotation'
+      );
+    }
+  }
+);
+
+// ----------------------------------------------------------------------
 
 const quotationSlice = createSlice({
   name: 'quotations',
@@ -174,6 +215,39 @@ const quotationSlice = createSlice({
 
       .addCase(fetchQuotationById.rejected, (state, action: any) => {
         state.loading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(updateQuotation.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(updateQuotation.fulfilled, (state, action) => {
+        state.loading = false;
+        state.selectedQuotation = action.payload;
+        const idx = state.data.findIndex(
+          (q) => q.pk_chr_quotation_id === action.payload?.pk_chr_quotation_id
+        );
+        if (idx !== -1) {
+          state.data[idx] = action.payload;
+        }
+      })
+
+      .addCase(updateQuotation.rejected, (state, action: any) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(deleteQuotation.fulfilled, (state, action) => {
+        state.data = state.data.filter(
+          (q) => q.pk_chr_quotation_id !== action.payload
+        );
+        if (state.selectedQuotation?.pk_chr_quotation_id === action.payload) {
+          state.selectedQuotation = null;
+        }
+      })
+      .addCase(deleteQuotation.rejected, (state, action: any) => {
         state.error = action.payload;
       });
   },

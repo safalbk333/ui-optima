@@ -27,7 +27,8 @@ import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
 import React from 'react';
-import { fetchEOIs } from 'src/store/slices/Eoi/EoiSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import { deleteEOI, fetchEOIs } from 'src/store/slices/Eoi/EoiSlice';
 import { useRouter } from 'next/navigation';
 
 function CustomFooter() {
@@ -173,7 +174,21 @@ const columns: GridColDef[] = [
       />
     );
   },
-}
+},
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    width: 90,
+    sortable: false,
+    filterable: false,
+    align: 'center',
+    headerAlign: 'center',
+    renderCell: (params: GridRenderCellParams) => (
+      <TableDeleteAction
+        onDelete={() => dispatch(deleteEOI(String(params.row.id))).unwrap()}
+      />
+    ),
+  },
 ];
 console.log(eois,'eois')
 const rows =

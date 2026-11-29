@@ -82,9 +82,16 @@ export const navData: NavSectionProps['data'] = [
         title: 'Vendor Onboarding',
         path: paths.vendorOnboarding.roots,
         icon: ICONS.onboarding,
-                allowedRoles: ['admin'],
+        allowedRoles: ['admin'],
 
-},
+      },
+      // {
+      //   title: 'Vendors List',
+      //   path: paths.vendor.root,
+      //   icon: ICONS.onboarding,
+      //   allowedRoles: ['admin'],
+
+      // },
       {
         title: 'Purchase Requests',
         path: paths.purchaseRequests.root,
