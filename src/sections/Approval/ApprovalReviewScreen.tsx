@@ -35,8 +35,8 @@ const prId = searchParams.get('PR_ID');
     (state) => state.purchaseRequests
   );
   console.log(selected,'selected')
-  const APPROVED_STATUS_ID = '0b882a87-d4ed-415b-8ff0-80daf0a91331';
-const REJECTED_STATUS_ID = '8cdf40a5-dc92-42df-8ced-886eec85d133';
+  const APPROVED_STATUS_ID = '0fdc9442-4a52-49ce-93e4-ad012008db7b';
+const REJECTED_STATUS_ID = '26d456bc-6236-4280-8391-4ae31451844b';
 const handleStatusChange = async (statusId: string) => {
   if (!selected) return;
 
@@ -49,7 +49,7 @@ const payload = {
   strCurrency: selected.chr_currency,
   strDepartmentId: selected.fk_chr_department_id,
   strCategoryId: selected.fk_chr_category_id,
-  strModifiedId: '00004d78-422a-451d-9771-fef9aa8cf8a6',
+  strModifiedId: '8959bd3a-6eb9-4aae-be50-933268b5fc02',
   arrItems: selected.pr_item_mappings?.map((item: any) => ({
     strItemId: item.fk_chr_item_id,
     intQuantity: item.int_quantity,

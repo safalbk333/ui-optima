@@ -51,7 +51,7 @@ export default function PurchaseRequestForm() {
 const [formData, setFormData] = React.useState({
   title: '',
   description: '',
-  priorityId: 'HIGH',
+  priorityId: '5d745f31-0b6a-43f5-80ab-c7070f5b8a82', // HIGH
   estimatedValue: 0,
   currency: 'USD',
   departmentId: '',
@@ -162,10 +162,10 @@ onChange={(e) =>
   })
 }            {...commonTextFieldProps}
           >
-            <MenuItem value="ca5a78c8-6d50-445d-ab78-1628426c0a3f">Low</MenuItem>
-
-            <MenuItem value="fb316a20-946b-44b8-bb54-d113e2fc3de9">Medium</MenuItem>
-                        <MenuItem value="6da6e09f-e999-490d-947a-d29b65d0e0fe">Hign</MenuItem>
+            <MenuItem value="5075515f-3c3b-4fab-b1d4-6c935463dc55">Low</MenuItem>
+            <MenuItem value="f4834f61-d65c-4845-9afb-1f57782c1be8">Medium</MenuItem>
+            <MenuItem value="5d745f31-0b6a-43f5-80ab-c7070f5b8a82">High</MenuItem>
+            <MenuItem value="7f44ca43-0ecf-4d92-b226-2dad2f0cd927">Critical</MenuItem>
 
           </TextField>
         </Grid>

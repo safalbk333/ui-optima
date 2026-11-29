@@ -167,7 +167,9 @@ const purchaseRequestSlice = createSlice({
       })
       .addCase(fetchPurchaseRequests.fulfilled, (state, action) => {
         state.loading = false;
-        state.data = action.payload;
+        state.data = Array.isArray(action.payload)
+          ? action.payload.filter((item: PurchaseRequest | null) => item?.pk_chr_request_id)
+          : [];
       })
       .addCase(fetchPurchaseRequests.rejected, (state, action: any) => {
         state.loading = false;
@@ -177,7 +179,9 @@ const purchaseRequestSlice = createSlice({
       // ---------------- CREATE ----------------
       .addCase(createPurchaseRequest.fulfilled, (state, action) => {
         state.loading = false;
-        state.data.unshift(action.payload);
+        if (action.payload?.pk_chr_request_id) {
+          state.data.unshift(action.payload);
+        }
       })
       .addCase(createPurchaseRequest.pending, (state) => {
         state.loading = true;
@@ -207,7 +211,7 @@ const purchaseRequestSlice = createSlice({
         state.loading = false;
 
         const index = state.data.findIndex(
-          (item) => item.pk_chr_request_id === action.payload.pk_chr_request_id
+          (item) => item?.pk_chr_request_id === action.payload?.pk_chr_request_id
         );
 
         if (index !== -1) {

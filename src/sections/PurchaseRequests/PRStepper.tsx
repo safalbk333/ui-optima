@@ -47,15 +47,15 @@ const handleSubmit = async () => {
       strRequestNumber: `PR-${Date.now()}`,
       strTitle: prData.basicInfo.title,
       strDescription: prData.basicInfo.description,
-      strCurrentStatusId: '760cb1f6-d738-405d-818a-975cdb870a22',
+      strCurrentStatusId: '14a2e347-7480-49f3-971b-000e864007f5', // PENDING_APPROVAL
       strPriorityId: prData.basicInfo.priorityId,
       intEstimatedValue: Number(prData.basicInfo.estimatedValue),
       strCurrency: prData.basicInfo.currency,
-      strRequestedById: '120ecf54-e333-475f-bd25-3bc1621b7bbd',
+      strRequestedById: '8959bd3a-6eb9-4aae-be50-933268b5fc02',
       strDepartmentId: prData.basicInfo.departmentId,
       strCategoryId: prData.basicInfo.strCategoryId,
 
-      strCreatedId: '120ecf54-e333-475f-bd25-3bc1621b7bbd',
+      strCreatedId: '8959bd3a-6eb9-4aae-be50-933268b5fc02',
 
       arrItems: prData.lineItems.map((item) => ({
         strItemId: item.itemId,

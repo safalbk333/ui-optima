@@ -158,25 +158,27 @@ const columns: GridColDef[] = [
 ];
 
 const rows =
-  purchaseRequests?.map((item) => ({
-    id: item.pk_chr_request_id,
-    requestNo: item.chr_request_number,
-    submittedAgo: item.tim_created
-      ? `${Math.floor(
-          (Date.now() - new Date(item.tim_created).getTime()) /
-            (1000 * 60 * 60)
-        )}h`
-      : '-',
-    requester: item.requested_by?.chr_user_name || '-',
-    department: item.department?.chr_department_name || '-',
-    itemSummary: item.chr_title,
-    lineItems: 1, // replace with actual count if available
-    priority: item.priority?.chr_priority_name || '-',
-    status: item.current_status?.chr_status_name || '-',
-    justification: item.txt_description,
-    estimatedValue: item.flt_estimated_value,
-    currency: item.chr_currency,
-  })) || [];
+  purchaseRequests
+    ?.filter((item) => item?.pk_chr_request_id)
+    .map((item) => ({
+      id: item.pk_chr_request_id,
+      requestNo: item.chr_request_number,
+      submittedAgo: item.tim_created
+        ? `${Math.floor(
+            (Date.now() - new Date(item.tim_created).getTime()) /
+              (1000 * 60 * 60)
+          )}h`
+        : '-',
+      requester: item.requested_by?.chr_user_name || '-',
+      department: item.department?.chr_department_name || '-',
+      itemSummary: item.chr_title,
+      lineItems: 1, // replace with actual count if available
+      priority: item.priority?.chr_priority_name || '-',
+      status: item.current_status?.chr_status_name || '-',
+      justification: item.txt_description,
+      estimatedValue: item.flt_estimated_value,
+      currency: item.chr_currency,
+    })) || [];
 
   return (
     <Box>

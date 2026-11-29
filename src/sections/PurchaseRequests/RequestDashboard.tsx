@@ -132,20 +132,24 @@ React.useEffect(() => {
   ];
 
 const rows =
-  data?.map((item: any) => ({
-    id: item.pk_chr_request_id,
-    prNumber: item.chr_request_number,
-    requestType: item.category?.chr_category_name || '-',
-    requester: item.requested_by?.chr_user_name || '-',
-    department: item.department?.chr_department_name || '-',
-    amount: `${item.chr_currency} ${Number(item.flt_estimated_value).toLocaleString()}`,
-    status: item.current_status?.chr_status_name || '-',
-    createdDate: new Date(item.tim_created).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }),
-  })) || [];
+  data
+    ?.filter((item: any) => item?.pk_chr_request_id)
+    .map((item: any) => ({
+      id: item.pk_chr_request_id,
+      prNumber: item.chr_request_number,
+      requestType: item.category?.chr_category_name || '-',
+      requester: item.requested_by?.chr_user_name || '-',
+      department: item.department?.chr_department_name || '-',
+      amount: `${item.chr_currency ?? ''} ${Number(item.flt_estimated_value ?? 0).toLocaleString()}`,
+      status: item.current_status?.chr_status_name || '-',
+      createdDate: item.tim_created
+        ? new Date(item.tim_created).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })
+        : '-',
+    })) || [];
   return (
     <Box>
       <Box mb={2}>
