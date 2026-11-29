@@ -5,11 +5,14 @@ import departmentsReducer from './slices/Department/DepartmentSlice'
 import eoiReducer from './slices/Eoi/EoiSlice'
 import goodsReceiptReducer from './slices/Grn/GrnSlice'
 import itemReducer from './slices/Item/Items'
+import prioritiesReducer from './slices/Priority/PrioritySlice'
 import purchaseOrderReducer from './slices/PurchaseOrder/PRSlice'
 import purchaseRequestReducer from './slices/PurchaseRequests/PurchaseRequestsSlice'
 import purchaseRequestStepperReducer from './slices/PurchaseRequests/PRStepperFormSlice'
 import quotationsReducer from './slices/Quotation/Quotation'
+import requestStatusesReducer from './slices/RequestStatus/RequestStatusSlice'
 import rfqReducer from './slices/Rfq/RfqSlice'
+import usersReducer from './slices/User/UserSlice'
 import vendorReducer from './slices/vendor/VendorSlice'
 
 export const store = configureStore({
@@ -20,6 +23,9 @@ export const store = configureStore({
     items: itemReducer,
     vendors: vendorReducer,
     departments: departmentsReducer,
+    priorities: prioritiesReducer,
+    requestStatuses: requestStatusesReducer,
+    users: usersReducer,
     rfq: rfqReducer,
     eoi: eoiReducer,
          purchaseOrder:purchaseOrderReducer,

@@ -26,7 +26,11 @@ import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
 import type { RootState } from 'src/store/store';
-import { fetchPurchaseRequests } from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deletePurchaseRequest,
+  fetchPurchaseRequests,
+} from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
 import { useRouter } from 'next/navigation';
 
 function CustomFooter() {
@@ -129,6 +133,22 @@ React.useEffect(() => {
       },
     },
     { field: 'createdDate', headerName: 'Created Date', flex: 1 },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 90,
+      sortable: false,
+      filterable: false,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params: GridRenderCellParams) => (
+        <TableDeleteAction
+          onDelete={() =>
+            dispatch(deletePurchaseRequest(String(params.row.id))).unwrap()
+          }
+        />
+      ),
+    },
   ];
 
 const rows =

@@ -30,7 +30,7 @@ export const generateRfqCode = (startDate: string) => {
 
   const day = String(date.getDate()).padStart(2, '0');
 
-  return `RFQ-${year}${month}${day}`;
+  return `CTR-${year}${month}${day}`;
 };
 
 function ContractDocument({
@@ -46,31 +46,50 @@ function ContractDocument({
     (state: RootState) => state.contract
   );
 
-  const templateValues = {
-    company_name: values.clientName,
-    buyer_name: values.vendor,
-    rfq_code: generateRfqCode(values?.startDate),
-    rfq_title: values.contractTitle,
-    category_name: values?.contractType ?? '',
-    department_name: '',
-    priority_name: '',
-    buyer_email: values?.clientEmail,
-    buyer_phone: values?.clientPhone,
-    rfq_status: 'OPEN',
-    currency: values.currency,
-    generated_at: new Date().toLocaleString(),
-    dt_issue_date: values?.startDate,
-    dt_due_date: values?.endDate,
-    dt_submission_deadline: values?.endDate,
-  };
+  const templateValues = useMemo(() => {
+    const amount = values.contractValue
+      ? Number(String(values.contractValue).replace(/,/g, '')).toLocaleString()
+      : '';
+    const code = generateRfqCode(values?.startDate);
 
-  console.log(values, "values")
+    return {
+      company_name: values.clientName || '',
+      buyer_name: values.vendor || '',
+      vendor_name: values.vendor || '',
+      rfq_code: code,
+      contract_code: code,
+      rfq_title: values.contractTitle || '',
+      contract_title: values.contractTitle || '',
+      category_name: values?.contractType || '',
+      contract_type: values?.contractType || '',
+      department_name: '',
+      priority_name: '',
+      buyer_email: values?.clientEmail || '',
+      buyer_phone: values?.clientPhone || '',
+      client_name: values.clientName || '',
+      client_email: values?.clientEmail || '',
+      client_phone: values?.clientPhone || '',
+      rfq_status: 'DRAFT',
+      currency: values.currency || 'USD',
+      contract_value: amount,
+      contract_value_words: values.contractValueWords || '',
+      scope: values.scope || '',
+      payment_terms: values.paymentTerms || '',
+      governing_law: values.governingLaw || '',
+      generated_at: new Date().toLocaleString(),
+      dt_issue_date: values?.startDate || '',
+      dt_due_date: values?.endDate || '',
+      dt_submission_deadline: values?.endDate || '',
+      start_date: values?.startDate || '',
+      end_date: values?.endDate || '',
+    };
+  }, [values]);
 
   const parsedHtml = useMemo(() => {
     if (!templateHtmlContentData) return '';
 
     return parseTemplate(templateHtmlContentData, templateValues);
-  }, [templateHtmlContentData, values]);
+  }, [templateHtmlContentData, templateValues]);
 
   // Stable contract ID (memoised so it doesn't re-randomise on every re-render)
   const contractId = useRef(

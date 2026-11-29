@@ -157,6 +157,20 @@ export const createRFQ = createAsyncThunk(
   }
 );
 
+export const deleteRFQ = createAsyncThunk(
+  'rfq/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await axiosOptima.delete(`/request-for-quotation/${id}`);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.message || 'Failed to delete RFQ'
+      );
+    }
+  }
+);
+
 // ----------------------------------------------------------------------
 // SLICE
 // ----------------------------------------------------------------------
@@ -216,6 +230,15 @@ const rfqSlice = createSlice({
 
       .addCase(createRFQ.rejected, (state, action: any) => {
         state.createLoading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(deleteRFQ.fulfilled, (state, action) => {
+        state.data = state.data.filter(
+          (item) => item.pk_chr_rfq_id !== action.payload
+        );
+      })
+      .addCase(deleteRFQ.rejected, (state, action: any) => {
         state.error = action.payload;
       });
   },

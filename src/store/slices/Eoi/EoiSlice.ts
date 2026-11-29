@@ -125,6 +125,20 @@ export const createEOI = createAsyncThunk(
   }
 );
 
+export const deleteEOI = createAsyncThunk(
+  'eoi/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await axiosOptima.delete(`/eoi/${id}`);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message || error?.message || 'Failed to delete EOI'
+      );
+    }
+  }
+);
+
 // ----------------------------------------------------------------------
 // SLICE
 // ----------------------------------------------------------------------
@@ -174,6 +188,15 @@ const eoiSlice = createSlice({
 
       .addCase(createEOI.rejected, (state, action: any) => {
         state.loading = false;
+        state.error = action.payload;
+      })
+
+      .addCase(deleteEOI.fulfilled, (state, action) => {
+        state.data = state.data.filter(
+          (item: any) => item.pk_chr_eoi_id !== action.payload
+        );
+      })
+      .addCase(deleteEOI.rejected, (state, action: any) => {
         state.error = action.payload;
       });
   },

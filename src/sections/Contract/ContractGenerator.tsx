@@ -141,6 +141,7 @@ export const CURRENCY_OPTIONS = ['ZIG', 'USD', 'ZWL', 'ZAR', 'EUR', 'GBP', 'KES'
 
 export type ContractValues = {
   vendor: string;
+  vendorId: string;
   contractType: string;
   contractValue: string;
   currency: string;
@@ -314,6 +315,7 @@ export default function ContractGeneratorPage() {
 
   const [values, setValues] = useState<ContractValues>({
     vendor: '',
+    vendorId: '',
     contractType: '',
     contractValue: '',
     currency: 'USD',
@@ -340,7 +342,7 @@ export default function ContractGeneratorPage() {
       newErrors.contractTitle = 'Contract title is required';
     }
 
-    if (!values.vendor) {
+    if (!values.vendorId) {
       newErrors.vendor = 'Vendor is required';
     }
 
@@ -438,11 +440,7 @@ export default function ContractGeneratorPage() {
   // };
 
   useEffect(() => {
-    const payload = {
-      templateCode: 'RFQ',
-    };
-
-    dispatch(fetchTemplateByCode(payload));
+    dispatch(fetchTemplateByCode({ templateCode: 'CONTRACT' }));
   }, [dispatch]);
 
   // ─── Fetch vendors on mount, clear on unmount ──────────────────────────────
@@ -535,8 +533,19 @@ export default function ContractGeneratorPage() {
               </Typography>
               <FormControl fullWidth size="small" error={!!errors.vendor}>
                 <Select
-                  value={values.vendor}
-                  onChange={(e) => handleChange('vendor', e.target.value)}
+                  value={values.vendorId}
+                  onChange={(e) => {
+                    const vendorId = e.target.value;
+                    const selected = vendorList.find(
+                      (v) => v.pk_chr_vendor_id === vendorId
+                    );
+                    setValues((prev) => ({
+                      ...prev,
+                      vendorId,
+                      vendor: selected?.chr_vendor_name || '',
+                    }));
+                    setErrors((prev) => ({ ...prev, vendor: '' }));
+                  }}
                   displayEmpty
                   sx={{
                     fontSize: 12,
@@ -564,7 +573,7 @@ export default function ContractGeneratorPage() {
                     vendorList.map((vendor) => (
                       <MenuItem
                         key={vendor.pk_chr_vendor_id}
-                        value={vendor.chr_vendor_name}
+                        value={vendor.pk_chr_vendor_id}
                         sx={{ fontSize: 12 }}
                       >
                         {vendor.chr_vendor_name}

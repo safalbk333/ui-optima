@@ -25,7 +25,8 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
-import { fetchRFQs } from 'src/store/slices/Rfq/RfqSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import { deleteRFQ, fetchRFQs } from 'src/store/slices/Rfq/RfqSlice';
 import { useRouter } from 'next/navigation';
 
 function CustomFooter() {
@@ -133,6 +134,20 @@ React.useEffect(() => {
     },
 
     { field: 'rfqDate', headerName: 'RFQ Date', flex: 1 },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 90,
+      sortable: false,
+      filterable: false,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params: GridRenderCellParams) => (
+        <TableDeleteAction
+          onDelete={() => dispatch(deleteRFQ(String(params.row.id))).unwrap()}
+        />
+      ),
+    },
   ];
 
 const rows =

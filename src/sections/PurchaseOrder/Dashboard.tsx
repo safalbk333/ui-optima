@@ -27,7 +27,11 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
-import { fetchPurchaseOrders } from 'src/store/slices/PurchaseOrder/PRSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deletePurchaseOrder,
+  fetchPurchaseOrders,
+} from 'src/store/slices/PurchaseOrder/PRSlice';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'next/navigation';
 
@@ -163,6 +167,22 @@ const columns: GridColDef[] = [
         />
       );
     },
+  },
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    width: 90,
+    sortable: false,
+    filterable: false,
+    align: 'center',
+    headerAlign: 'center',
+    renderCell: (params: GridRenderCellParams) => (
+      <TableDeleteAction
+        onDelete={() =>
+          dispatch(deletePurchaseOrder(String(params.row.id))).unwrap()
+        }
+      />
+    ),
   },
 ];
 

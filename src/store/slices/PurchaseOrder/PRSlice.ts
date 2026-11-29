@@ -128,6 +128,22 @@ export const createPurchaseOrder = createAsyncThunk(
   }
 );
 
+export const deletePurchaseOrder = createAsyncThunk(
+  'purchaseOrder/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await axiosOptima.delete(`/purchase-order/${id}`);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          'Failed to delete purchase order'
+      );
+    }
+  }
+);
+
 // ----------------------------------------------------------------------
 // SLICE
 // ----------------------------------------------------------------------
@@ -192,7 +208,16 @@ const purchaseOrderSlice = createSlice({
           state.createLoading = false;
           state.error = action.payload;
         }
-      );
+      )
+
+      .addCase(deletePurchaseOrder.fulfilled, (state, action) => {
+        state.data = state.data.filter(
+          (item: any) => item.pk_chr_purchase_order_id !== action.payload
+        );
+      })
+      .addCase(deletePurchaseOrder.rejected, (state, action: any) => {
+        state.error = action.payload;
+      });
   },
 });
 

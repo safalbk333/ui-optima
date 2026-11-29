@@ -27,7 +27,11 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
-import { fetchGoodsReceipts } from 'src/store/slices/Grn/GrnSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deleteGoodsReceipt,
+  fetchGoodsReceipts,
+} from 'src/store/slices/Grn/GrnSlice';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'next/navigation';
 
@@ -152,6 +156,22 @@ const columns: GridColDef[] = [
     );
   },
 },
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    width: 90,
+    sortable: false,
+    filterable: false,
+    align: 'center',
+    headerAlign: 'center',
+    renderCell: (params: GridRenderCellParams) => (
+      <TableDeleteAction
+        onDelete={() =>
+          dispatch(deleteGoodsReceipt(String(params.row.id))).unwrap()
+        }
+      />
+    ),
+  },
 ];
 
 const rows = useMemo(

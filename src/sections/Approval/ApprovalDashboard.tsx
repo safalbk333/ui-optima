@@ -27,7 +27,11 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
-import { fetchPurchaseRequests } from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deletePurchaseRequest,
+  fetchPurchaseRequests,
+} from 'src/store/slices/PurchaseRequests/PurchaseRequestsSlice';
 import { useRouter } from 'next/navigation';
 
 function CustomFooter() {
@@ -154,6 +158,22 @@ const columns: GridColDef[] = [
         />
       );
     },
+  },
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    width: 90,
+    sortable: false,
+    filterable: false,
+    align: 'center',
+    headerAlign: 'center',
+    renderCell: (params: GridRenderCellParams) => (
+      <TableDeleteAction
+        onDelete={() =>
+          dispatch(deletePurchaseRequest(String(params.row.id))).unwrap()
+        }
+      />
+    ),
   },
 ];
 

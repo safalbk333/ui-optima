@@ -26,7 +26,11 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
-import { fetchQuotations } from 'src/store/slices/Quotation/Quotation';
+import TableDeleteAction from 'src/components/table/TableDeleteAction';
+import {
+  deleteQuotation,
+  fetchQuotations,
+} from 'src/store/slices/Quotation/Quotation';
 import { fetchVendors } from 'src/store/slices/vendor/VendorSlice';
 import { useRouter } from 'next/navigation';
 
@@ -181,6 +185,22 @@ const columns: GridColDef[] = [
     field: 'submittedDate',
     headerName: 'Created Date',
     flex: 1,
+  },
+  {
+    field: 'actions',
+    headerName: 'Actions',
+    width: 90,
+    sortable: false,
+    filterable: false,
+    align: 'center',
+    headerAlign: 'center',
+    renderCell: (params: GridRenderCellParams) => (
+      <TableDeleteAction
+        onDelete={() =>
+          dispatch(deleteQuotation(String(params.row.id))).unwrap()
+        }
+      />
+    ),
   },
 ];
 

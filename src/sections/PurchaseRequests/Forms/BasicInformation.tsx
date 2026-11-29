@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from 'src/store/hooks';
 import type { RootState } from 'src/store/store';
 import { fetchCategories } from 'src/store/slices/category/Category';
 import { fetchDepartments } from 'src/store/slices/Department/DepartmentSlice';
+import { fetchPriorities } from 'src/store/slices/Priority/PrioritySlice';
 import { setBasicInfo } from 'src/store/slices/PurchaseRequests/PRStepperFormSlice';
 
 const commonTextFieldSx = {
@@ -51,7 +52,7 @@ export default function PurchaseRequestForm() {
 const [formData, setFormData] = React.useState({
   title: '',
   description: '',
-  priorityId: '5d745f31-0b6a-43f5-80ab-c7070f5b8a82', // HIGH
+  priorityId: '',
   estimatedValue: 0,
   currency: 'USD',
   departmentId: '',
@@ -63,16 +64,28 @@ React.useEffect(() => {
 const { data: categories, loading } = useAppSelector(
   (state: RootState) => state.categories
 );
-console.log(categories,'categories')
 const { data: departments, loading: deptLoading } = useAppSelector(
   (state: RootState) => state.departments
 );
+const { data: priorities, loading: priorityLoading } = useAppSelector(
+  (state: RootState) => state.priorities
+);
 React.useEffect(() => {
   dispatch(fetchCategories());
-}, [dispatch]);
-React.useEffect(() => {
   dispatch(fetchDepartments());
+  dispatch(fetchPriorities());
 }, [dispatch]);
+
+React.useEffect(() => {
+  if (!formData.priorityId && priorities?.length) {
+    const high =
+      priorities.find((p) => p.chr_priority_code === 'HIGH') || priorities[0];
+    setFormData((prev) => ({
+      ...prev,
+      priorityId: high.pk_chr_priority_id,
+    }));
+  }
+}, [priorities, formData.priorityId]);
 
   return (
     <Box sx={{ py: 2 }}>
@@ -154,19 +167,24 @@ React.useEffect(() => {
           <TextField
             select
             label='Priority'
-value={formData.priorityId}
-onChange={(e) =>
-  setFormData({
-    ...formData,
-    priorityId: e.target.value,
-  })
-}            {...commonTextFieldProps}
+            value={formData.priorityId}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                priorityId: e.target.value,
+              })
+            }
+            disabled={priorityLoading}
+            {...commonTextFieldProps}
           >
-            <MenuItem value="5075515f-3c3b-4fab-b1d4-6c935463dc55">Low</MenuItem>
-            <MenuItem value="f4834f61-d65c-4845-9afb-1f57782c1be8">Medium</MenuItem>
-            <MenuItem value="5d745f31-0b6a-43f5-80ab-c7070f5b8a82">High</MenuItem>
-            <MenuItem value="7f44ca43-0ecf-4d92-b226-2dad2f0cd927">Critical</MenuItem>
-
+            {(priorities || []).map((priority) => (
+              <MenuItem
+                key={priority.pk_chr_priority_id}
+                value={priority.pk_chr_priority_id}
+              >
+                {priority.chr_priority_name}
+              </MenuItem>
+            ))}
           </TextField>
         </Grid>
 <Grid size={{ xs: 12, md: 6 }}>

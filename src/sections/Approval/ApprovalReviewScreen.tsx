@@ -20,36 +20,65 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import PremiumBreadcrumbs from 'src/components/DynamicBreadcrumbs/page';
 import { SplashScreen } from 'src/components/loading-screen';
+import { fetchRequestStatuses } from 'src/store/slices/RequestStatus/RequestStatusSlice';
+import { fetchUsers } from 'src/store/slices/User/UserSlice';
+import { useAuthContext } from 'src/auth/hooks';
 
 export default function ApprovalReviewScreen() {
   const router=useRouter()
   const searchParams = useSearchParams();
 const prId = searchParams.get('PR_ID');
   const dispatch = useAppDispatch();
+  const { user } = useAuthContext();
   useEffect(() => {
     if (prId) {
       dispatch(fetchPurchaseRequestById(prId));
     }
+    dispatch(fetchRequestStatuses());
+    dispatch(fetchUsers());
   }, [prId, dispatch]);
   const { selected, loading } = useAppSelector(
     (state) => state.purchaseRequests
   );
-  console.log(selected,'selected')
-  const APPROVED_STATUS_ID = '0fdc9442-4a52-49ce-93e4-ad012008db7b';
-const REJECTED_STATUS_ID = '26d456bc-6236-4280-8391-4ae31451844b';
-const handleStatusChange = async (statusId: string) => {
+  const { data: requestStatuses } = useAppSelector(
+    (state) => state.requestStatuses
+  );
+  const { data: users } = useAppSelector((state) => state.users);
+
+  const getStatusIdByCode = (code: string) =>
+    requestStatuses?.find((s) => s.chr_status_code === code)
+      ?.pk_chr_request_status_id;
+
+  const resolveUserId = () => {
+    const email = user?.email?.toLowerCase();
+    const matched =
+      (email &&
+        users?.find((u) => u.chr_user_email.toLowerCase() === email)) ||
+      users?.[0];
+    return matched?.pk_chr_user_id || '';
+  };
+
+const handleStatusChange = async (statusCode: 'APPROVED' | 'REJECTED') => {
   if (!selected) return;
+
+  const statusId = getStatusIdByCode(statusCode);
+  const modifiedById = resolveUserId();
+
+  if (!statusId) {
+    console.error(`${statusCode} status not found`);
+    return;
+  }
 
 const payload = {
   strTitle: selected.chr_title,
   strDescription: selected.txt_description,
-  strCurrentStatusId: statusId, // Approved or Rejected ID
+  strCurrentStatusId: statusId,
   strPriorityId: selected.fk_chr_priority_id,
   intEstimatedValue: selected.flt_estimated_value,
   strCurrency: selected.chr_currency,
   strDepartmentId: selected.fk_chr_department_id,
   strCategoryId: selected.fk_chr_category_id,
-  strModifiedId: '8959bd3a-6eb9-4aae-be50-933268b5fc02',
+  strModifiedId: modifiedById,
   arrItems: selected.pr_item_mappings?.map((item: any) => ({
     strItemId: item.fk_chr_item_id,
     intQuantity: item.int_quantity,
@@ -282,7 +311,7 @@ if (loading){
   variant="outlined"
   color="error"
   sx={{ minWidth: 90 }}
-  onClick={() => handleStatusChange(REJECTED_STATUS_ID)}
+  onClick={() => handleStatusChange('REJECTED')}
 >
   Reject
 </Button>
@@ -291,7 +320,7 @@ if (loading){
   variant="contained"
   color="primary"
   sx={{ minWidth: 90 }}
-  onClick={() => handleStatusChange(APPROVED_STATUS_ID)}
+  onClick={() => handleStatusChange('APPROVED')}
 >
   Approve
 </Button>

@@ -109,6 +109,22 @@ export const createGoodsReceipt = createAsyncThunk(
     }
   }
 );
+
+export const deleteGoodsReceipt = createAsyncThunk(
+  'goodsReceipt/delete',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await axiosOptima.delete(`/goods-receipt/${id}`);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          'Failed to delete goods receipt'
+      );
+    }
+  }
+);
 // ----------------------------------------------------------------------
 
 const goodsReceiptSlice = createSlice({
@@ -148,6 +164,15 @@ extraReducers: (builder) => {
     })
     .addCase(createGoodsReceipt.rejected, (state, action: any) => {
       state.loading = false;
+      state.error = action.payload;
+    })
+
+    .addCase(deleteGoodsReceipt.fulfilled, (state, action) => {
+      state.data = state.data.filter(
+        (item: any) => item.pk_chr_goods_receipt_id !== action.payload
+      );
+    })
+    .addCase(deleteGoodsReceipt.rejected, (state, action: any) => {
       state.error = action.payload;
     });
 }
